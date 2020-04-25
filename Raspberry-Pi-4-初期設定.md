@@ -129,7 +129,9 @@ source .bash_aliases
 ## 最低限のアプリケーションをインストールする
 
 ```
-sudo apt update && sudo apt install -y git vim fonts-noto
+sudo apt update
+sudo apt upgrade
+sudo apt install -y git vim fonts-noto
 ```
 
 ## WIFIを設定する
