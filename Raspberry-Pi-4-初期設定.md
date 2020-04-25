@@ -81,6 +81,7 @@ username={ユーザー名}
 
 # piユーザーのリソースを任意のユーザーに変更
 sudo usermod -l ${username} pi
+
 sudo usermod -d /home/${username} -m ${username}
 sudo groupmod -n ${username} pi
 
