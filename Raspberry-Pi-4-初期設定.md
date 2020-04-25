@@ -237,5 +237,5 @@ sudo service ssh reload
 
 別ターミナルを開いて、念のため引き続き鍵認証でログインできることを確認する
 ```
-ssh ${MYHOST}
+ssh {ホスト名}
 ```
