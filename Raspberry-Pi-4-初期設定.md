@@ -18,7 +18,7 @@
 - 有線 LAN に接続し、電源をつなぐ
 
 ```
-# Macから実行
+# Macから実行（最初のデフォルトパスワードはraspberry）
 
 ssh pi@raspberrypi.local
 ```
