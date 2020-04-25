@@ -64,6 +64,7 @@ pi ユーザーでログインしたまま pi ユーザーの変更はできな�
 sudo useradd -M tmp
 sudo gpasswd -a tmp sudo
 sudo passwd tmp
+# パスワードの入力を求められるが、一時的に使うだけなので何でもよい
 
 # ログアウト
 exit
