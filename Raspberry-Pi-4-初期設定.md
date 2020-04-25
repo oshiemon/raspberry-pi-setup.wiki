@@ -184,7 +184,7 @@ ssh oshiemon@{ホスト名}.local
 
 # .sshディレクトリを作成
 mkdir .ssh && chmod 700 .ssh
-``
+```
 
 ```
 # 別のターミナルを開いて、Macから公開鍵を送る
@@ -223,6 +223,7 @@ sudo vim /etc/ssh/sshd_config
 ```
 
 以下を変更する
+
 ```
 PasswordAuthentication no
 ChallengeResponseAuthentication no
