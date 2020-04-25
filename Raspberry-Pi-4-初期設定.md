@@ -1,10 +1,5 @@
 # SD カードを作る
 
-このパートの流れ
-
-- 公式の書き込みソフトでイメージを書き込む
-- 有線 LAN 経由で ssh できるようにする
-
 ## 公式の書き込みソフトでイメージを書き込む
 
 - 公式サイトから Imager をダウンロード
@@ -16,13 +11,6 @@
 - SSD カードの`/boot`ディレクトリに`ssh`という空のファイルを作成する
 
 # 初期設定
-
-このパートの流れ
-
-- 有線 LAN で ssh 接続する
-- raspi-config 等の初期設定をする
-- ユーザー名を変更する
-- Linux ユーザーと bash 周りの設定をする
 
 ## 有線 LAN で ssh 接続する
 
@@ -134,7 +122,119 @@ alias ll='ls -l'
 alias la='ls -la'
 EOF
 source .bash_aliases
+```
 
-# アプリケーションのインストール
+## 最低限のアプリケーションをインストールする
+
+```
 sudo apt update && sudo apt install -y git vim fonts-noto
+```
+
+## WIFIを設定する
+
+```
+# 設定ファイルを書き込む
+SSID={SSIDの名前}
+PASS={パスワード}
+sudo raspi-config nonint do_wifi_country JP
+sudo sh -c "wpa_passphrase ${SSID} ${PASS} | grep -v '#psk=' >> /etc/wpa_supplicant/wpa_supplicant.conf"
+
+# 再起動
+sudo shutdown -r now
+```
+
+```
+# ログインしなおす
+ssh {ユーザー名}@raspberrypi.local
+
+# WIFIの設定を確認する
+ifconfig
+
+# wlan0のIPアドレスを確認し、別のターミナルを開いて入ってみる
+ssh {ユーザー名}@${wlan0のIPアドレス}
+
+# 接続できたら一度シャットダウン
+sudo shutdown -h now
+
+# 停止したら、有線を抜いて手動で再起動し、無線でログインする
+ssh {ユーザー名}@${wlan0のIPアドレス}
+
+# MACアドレスを確認する
+ifconfig
+```
+
+## ルーターでローカルIPアドレスを固定する
+
+- 先ほど確認したMACアドレスを使用して設定する
+- 設定したアドレスはメモしておく
+
+## ホスト名を変更し、鍵認証で接続できるようにする
+
+```
+# ホスト名を設定
+sudo raspi-config nonint do_hostname {ホスト名}
+
+# 再起動
+sudo shutdown -r now
+```
+
+```
+# 新ホスト名でログイン
+ssh oshiemon@{ホスト名}.local
+
+# .sshディレクトリを作成
+mkdir .ssh && chmod 700 .ssh
+``
+
+```
+# 別のターミナルを開いて、Macから公開鍵を送る
+cat ~/.ssh/id_rsa.pub | ssh {ユーザー名}@{ホスト名}.local 'cat >> .ssh/authorized_keys'
+
+# 念のためもろもろリセット
+sudo rm -v /etc/ssh/ssh_host*
+sudo dpkg-reconfigure openssh-server
+
+# sshをリロード
+sudo service ssh reload
+
+# ログアウト
+exit
+```
+
+Macの.ssh/configに以下を追記する
+
+```
+Host {ホスト名}
+  User ユーザー名
+  Hostname {メモしておいた固定のローカルIPアドレス}
+  IdentityFile ~/.ssh/id_rsa
+```
+
+sshでつながることを確認する
+
+```
+ssh {ホスト名}
+```
+
+パスワードではログインできないようにする
+
+```
+sudo vim /etc/ssh/sshd_config
+```
+
+以下を変更する
+```
+PasswordAuthentication no
+ChallengeResponseAuthentication no
+UsePAM no
+```
+
+```
+# sshをリロードする
+sudo service ssh reload
+```
+
+別ターミナルを開いて、念のため引き続き鍵認証でログインできることを確認する
+```
+ssh ${MYHOST}
 ```
